@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEMS Benchmarking Dashboard v5</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',system-ui,sans-serif;background:#EDEEF2;min-height:100vh;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;cursor:pointer;border:none;}
+
+/* NAV */
+.nav{background:#0C1829;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid rgba(255,255,255,.06);position:sticky;top:0;z-index:100;}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-title{color:#fff;font-weight:700;font-size:13.5px;letter-spacing:-.2px;}
+.nav-sub{color:#4A6A9A;font-size:11.5px;}
+.scope-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:10px;font-weight:600;background:rgba(26,94,168,.15);color:#7AACF0;border:1px solid rgba(26,94,168,.3);}
+
+/* LAYOUT */
+.app{display:flex;height:calc(100vh - 52px);}
+.sidebar{width:228px;background:#fff;border-right:1px solid #E4E7EE;display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;box-shadow:2px 0 8px rgba(0,0,0,.04);}
+.sidebar-header{padding:11px 13px;border-bottom:1px solid #F0F2F7;}
+.sidebar-search{width:100%;padding:7px 11px;border-radius:8px;border:1px solid #E4E7EE;font-size:12px;font-family:inherit;outline:none;background:#F7F8FB;transition:border-color .15s;}
+.sidebar-search:focus{border-color:#1A5EA8;background:#fff;}
+.sidebar-filters{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;}
+.filter-chip{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;background:#F0F2F7;color:#7A8AA0;cursor:pointer;border:1px solid transparent;transition:all .12s;}
+.filter-chip.active{background:#EDF4FC;color:#1A5EA8;border-color:#C0D8F8;}
+.sidebar-list{overflow-y:auto;flex:1;}
+.site-row{display:flex;align-items:center;gap:9px;padding:10px 13px;cursor:pointer;border-bottom:1px solid #F5F6FA;transition:background .1s;}
+.site-row:hover{background:#F7F8FB;}
+.site-row.active{background:#EDF4FC;border-left:3px solid #1A5EA8;}
+.site-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.site-info{flex:1;min-width:0;}
+.site-name{font-size:12px;font-weight:600;color:#0F1E3C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.site-meta{font-size:10px;color:#B0B8C8;margin-top:1px;}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:18px 20px;}
+.top-controls{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;flex-wrap:wrap;}
+.page-title{font-size:16px;font-weight:700;color:#0C1829;letter-spacing:-.4px;}
+.page-sub{font-size:11px;color:#AAB2C0;margin-top:2px;}
+.controls-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.view-toggle{display:flex;background:#F0F2F7;border-radius:9px;padding:3px;gap:2px;}
+.view-btn{padding:5px 14px;font-size:11px;font-weight:600;color:#7A8AA0;background:transparent;border-radius:7px;transition:all .15s;}
+.view-btn.active{background:#fff;color:#0C1829;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+.time-select{padding:6px 11px;border-radius:8px;border:1px solid #E4E7EE;font-size:11px;font-family:inherit;background:#fff;color:#333;outline:none;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+
+/* PORTFOLIO SUMMARY CARDS */
+.pf-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.pf-stat{background:#fff;border-radius:12px;padding:14px 15px 14px 17px;border:1px solid #E8EBF2;box-shadow:0 1px 4px rgba(0,0,0,.05);border-left:3px solid #0C1829;}
+.pf-stat-label{font-size:10px;font-weight:600;color:#9AA3B2;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;gap:3px;}
+.pf-stat-value{font-size:24px;font-weight:700;line-height:1;margin-bottom:3px;font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.pf-stat-sub{font-size:10px;color:#B8BDC8;}
+
+/* PORTFOLIO SECTIONS */
+.pf-section{background:#fff;border-radius:12px;border:1px solid #E8EBF2;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.pf-section-hdr{padding:10px 14px;border-bottom:1px solid #F2F4F8;display:flex;align-items:center;gap:8px;background:#FAFBFD;}
+
+/* SORTABLE TABLE */
+.pf-table{width:100%;border-collapse:collapse;}
+.pf-table th{padding:8px 12px;text-align:left;font-size:10px;font-weight:600;color:#9AA3B2;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #F0F2F7;background:transparent;cursor:pointer;user-select:none;white-space:nowrap;}
+.pf-table th:hover{color:#0C1829;}
+.pf-table th .sort-tri{margin-left:4px;opacity:.35;font-size:9px;}
+.pf-table th.sort-asc .sort-tri::after{content:"▲";opacity:1;}
+.pf-table th.sort-desc .sort-tri::after{content:"▼";opacity:1;}
+.pf-table th:not(.sort-asc):not(.sort-desc) .sort-tri::after{content:"⇅";}
+.pf-table td{padding:9px 12px;font-size:12px;color:#1B2A4A;border-bottom:1px solid #F5F6FA;vertical-align:middle;}
+.pf-table tr:last-child td{border-bottom:none;}
+.pf-table tr:hover td{background:#F8F9FC;}
+.pf-rank{width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;}
+.pf-bar-wrap{display:flex;align-items:center;gap:6px;}
+.pf-bar-track{width:55px;height:4px;background:#EEF0F5;border-radius:3px;overflow:hidden;flex-shrink:0;}
+.pf-bar-fill{height:100%;border-radius:3px;}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;}
+.badge-red{background:#FEF0F0;color:#C0392B;}
+.badge-amber{background:#FFFBEB;color:#92600A;}
+.badge-green{background:#EDFAF3;color:#166534;}
+.drill-btn{padding:4px 10px;border-radius:7px;background:#F0F4FC;color:#1A5EA8;font-size:10px;font-weight:600;cursor:pointer;transition:all .12s;}
+.drill-btn:hover{background:#1A5EA8;color:#fff;}
+
+/* TOOLTIP */
+.tip-icon{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:#EEF0F5;color:#9AA3B2;font-size:8px;font-weight:700;cursor:pointer;margin-left:4px;flex-shrink:0;transition:background .12s;}
+.tip-icon:hover{background:#D8DCE8;color:#0C1829;}
+#g-tip{position:fixed;background:#0C1829;color:#C8D4E8;font-size:10.5px;border-radius:10px;padding:11px 13px;width:258px;z-index:9999;font-weight:400;line-height:1.65;box-shadow:0 8px 28px rgba(0,0,0,.28);pointer-events:none;display:none;}
+
+/* SITE DETAIL */
+.bldg-strip{background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:15px;border:1px solid #E8EBF2;border-left-width:4px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.bldg-stats{margin-left:auto;display:flex;gap:20px;align-items:center;}
+.stat-label{font-size:10px;color:#B0B8C8;margin-bottom:3px;font-weight:500;}
+.rank-dots{display:flex;gap:3px;}
+.rank-dot{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:#F0F2F7;color:#C8CDD8;}
+.section-hdr{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:9px;margin-bottom:10px;border-left-width:3px;border-left-style:solid;}
+.section-badge{font-size:10px;font-weight:700;border-radius:5px;padding:2px 7px;color:#fff;}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px;}
+.metric-card{background:#fff;border-radius:12px;border:1px solid #E8EBF2;border-left-width:3px;border-left-style:solid;padding:13px 13px 13px 15px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.metric-label{font-size:9px;font-weight:600;margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase;color:#9AA3B2;display:flex;align-items:center;gap:4px;}
+.metric-value{font-size:21px;font-weight:700;line-height:1;margin-bottom:3px;font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.3px;}
+.metric-unit{font-size:9px;color:#B8BDC8;margin-bottom:7px;}
+.metric-status{display:flex;align-items:center;border-radius:6px;padding:3px 7px;font-size:9px;font-weight:600;margin-bottom:6px;}
+.status-dot{width:6px;height:6px;border-radius:50%;margin-right:5px;flex-shrink:0;}
+.vs-row{display:flex;gap:4px;flex-wrap:wrap;}
+.vs-chip{font-size:9px;font-weight:600;padding:2px 7px;border-radius:20px;background:#F0F2F7;color:#7A8AA0;cursor:default;}
+.vs-chip.good{background:#EDFAF3;color:#166534;}
+.vs-chip.warn{background:#FFFBEB;color:#92600A;}
+.vs-chip.bad{background:#FEF0F0;color:#C0392B;}
+.period-label{font-size:9px;color:#B8BDC8;font-weight:400;margin-left:auto;}
+.chart-panel{background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:14px;border:1px solid #E8EBF2;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.chart-label{font-size:10px;color:#B0B8C8;margin-bottom:7px;font-weight:500;}
+.chart-wrap{position:relative;height:100px;}
+.prog-track{height:5px;background:#EEF0F5;border-radius:4px;overflow:hidden;margin-bottom:5px;}
+.prog-fill{height:100%;border-radius:4px;}
+.tooltip-c{position:absolute;background:#fff;border:1px solid #E8EBF2;border-radius:8px;padding:4px 9px;font-size:10px;color:#333;pointer-events:none;display:none;z-index:10;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.1);}
+.pq-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px;}
+.pq-chart-panel{background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:14px;border:1px solid #E8EBF2;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.pq-events-table{background:#fff;border-radius:12px;border:1px solid #E8EBF2;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.pq-events-hdr{padding:10px 13px;border-bottom:1px solid #F2F4F8;display:flex;align-items:center;gap:8px;background:#FAFBFD;}
+.pq-table{width:100%;border-collapse:collapse;}
+.pq-table th{padding:7px 11px;text-align:left;font-size:10px;font-weight:600;color:#9AA3B2;text-transform:uppercase;letter-spacing:.06em;background:transparent;border-bottom:1px solid #F0F2F7;}
+.pq-table td{padding:8px 11px;font-size:11px;color:#1B2A4A;border-bottom:1px solid #F5F6FA;}
+.pq-table tr:last-child td{border-bottom:none;}
+.pq-table tr:hover td{background:#F8F9FC;}
+.conf-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;}
+.conf-high{background:#EDFAF3;color:#166534;}
+.conf-med{background:#FFFBEB;color:#92600A;}
+.conf-low{background:#F5F5F5;color:#9AA3B2;}
+.alert-box{background:#fff;border-radius:12px;border:1px solid #FACACA;overflow:hidden;margin-bottom:14px;}
+.alert-header{background:#FEF0F0;padding:9px 13px;border-bottom:1px solid #FACACA;font-size:11px;font-weight:700;color:#7F1D1D;}
+.alert-row{display:flex;align-items:flex-start;gap:7px;padding:6px 13px;border-bottom:1px solid #FDF5F5;}
+.alert-row:last-child{border-bottom:none;}
+.no-alerts{background:#EDFAF3;border-radius:12px;padding:14px;border:1px solid #BBF0D4;margin-bottom:14px;}
+.dimmed-wrap{position:relative;margin-bottom:14px;}
+.dimmed-section{opacity:.25;pointer-events:none;filter:grayscale(.5);}
+.dimmed-overlay{position:absolute;top:0;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:center;}
+.dimmed-label{background:#fff;border:1px solid #E4E7EE;border-radius:9px;padding:6px 14px;font-size:11px;color:#9AA3B2;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.footer{font-size:9px;color:#C8CDD8;text-align:center;padding:12px 0 16px;}
+</style>
+</head>
+<body>
+<div id="g-tip"></div>
+<div class="nav">
+  <div class="nav-brand">
+    <svg width="24" height="24" viewBox="0 0 26 26" style="background:#1A5EA8;border-radius:5px;flex-shrink:0">
+      <rect x="3" y="14" width="5" height="9" rx="1.5" fill="#fff"/>
+      <rect x="10" y="9" width="5" height="14" rx="1.5" fill="#fff"/>
+      <rect x="17" y="4" width="5" height="19" rx="1.5" fill="#fff"/>
+    </svg>
+    <span class="nav-title">BEMS Platform</span>
+    <span class="nav-sub">/ Benchmarking</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="scope-pill">⚡ Main Electrical Meter</span>
+    <span style="color:#5A7AAA;font-size:11px;font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums">Illustrative data</span>
+  </div>
+</div>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <input class="sidebar-search" id="site-search" placeholder="Search sites..." oninput="buildSidebar()">
+      <div class="sidebar-filters">
+        <button class="filter-chip active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-chip" onclick="setFilter('pq',this)">PQ Events</button>
+      </div>
+    </div>
+    <div class="sidebar-list" id="sidebar-list"></div>
+  </div>
+  <div class="content" id="main-content"></div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const SITE_IDS = ["A","B","C","D","E"];
+const PORT_AVG_EUI = 139, PORT_AVG_EVENTS = 4.8;
+
+// Region averages computed from the customer's own sites grouped by geographic region.
+// "vs Region" = how does this site compare to OTHER sites in the same region within this portfolio.
+// No external benchmarks · purely internal. Updates as more sites are added.
+function getRegionAvgEUI(region){
+  const regional = SITE_IDS.filter(k=>DATA[k].region===region);
+  if(!regional.length) return null;
+  return Math.round(regional.reduce((s,k)=>s+DATA[k].eui,0)/regional.length);
+}
+function getRegionAvgEvents(region){
+  const regional = SITE_IDS.filter(k=>DATA[k].region===region);
+  if(!regional.length) return null;
+  const tots = regional.map(k=>DATA[k].sags+DATA[k].swells);
+  return +(tots.reduce((s,v)=>s+v,0)/tots.length).toFixed(1);
+}
+
+const DATA = {
+  A:{name:"Poway #1",type:"Warehouse",region:"San Diego North",area:8400,color:"#1A5EA8",
+     eui:92,euiS:"normal",euiR:1,peak:445,lf:0.52,lfS:"critical",kwh:61965,
+     sags:3,swells:1,curUnbal:3.2,curUnbalTs:"5/6/2026 at 3:15 PM",volUnbal:1.8,volUnbalTs:"5/6/2026 at 3:15 PM",pf:0.97,pqR:3,
+     pqPortAvg:{curUnbal:5.3,volUnbal:2.0,pf:0.97},
+     mo:[{m:"Jan",k:68400,pq:3},{m:"Feb",k:65100,pq:2},{m:"Mar",k:63200,pq:4},{m:"Apr",k:61965,pq:4}],
+     phases:[{p:"A",v:3.1,ts:"5/6/2026 at 2:45 PM"},{p:"B",v:3.0,ts:"5/6/2026 at 1:30 PM"},{p:"C",v:3.5,ts:"5/6/2026 at 3:15 PM"}],
+     volPhases:[{p:"A",v:0.8,ts:"5/6/2026 at 2:45 PM"},{p:"B",v:0.7,ts:"5/6/2026 at 1:30 PM"},{p:"C",v:0.9,ts:"5/6/2026 at 3:15 PM"}],
+     volPhases:[{p:"A",v:0.8,ts:"5/6/2026 at 2:45 PM"},{p:"B",v:0.7,ts:"5/6/2026 at 1:30 PM"},{p:"C",v:0.9,ts:"5/6/2026 at 3:15 PM"}],
+     // period data: wow/mom/yoy
+     periods:{wow:{val:-1.2,lbl:"vs last week"},mom:{val:-7.1,lbl:"vs last month"},yoy:{val:-9.4,lbl:"vs last year"}},
+     pqList:[
+       {type:"Sag",cert:87,dir:"Upstream",phases:"A,B,C",dur:"333ms",dev:"-28.5%",ts:"May 15, 10:03 AM"},
+       {type:"Swell",cert:73,dir:"Downstream",phases:"A,C",dur:"210ms",dev:"+11.2%",ts:"May 14, 08:03 AM"},
+       {type:"Sag",cert:45,dir:"Indeterminate",phases:"B",dur:"180ms",dev:"-12.1%",ts:"May 12, 05:03 AM"}],
+     alerts:[{t:"c",msg:"Load factor 0.52 · demand spike vs low avg, review tariff structure"}]},
+  B:{name:"San Diego #2",type:"Retail",region:"San Diego Central",area:2800,color:"#C0392B",
+     eui:214,euiS:"critical",euiR:5,peak:198,lf:0.71,lfS:"normal",kwh:49840,
+     sags:6,swells:3,curUnbal:12.2,curUnbalTs:"5/6/2026 at 3:15 PM",volUnbal:3.2,volUnbalTs:"5/6/2026 at 2:45 PM",pf:0.96,pqR:5,
+     pqPortAvg:{curUnbal:5.3,volUnbal:2.0,pf:0.97},
+     mo:[{m:"Jan",k:44200,pq:6},{m:"Feb",k:46100,pq:7},{m:"Mar",k:43800,pq:8},{m:"Apr",k:49840,pq:9}],
+     phases:[{p:"A",v:12.2,ts:"5/6/2026 at 3:15 PM"},{p:"B",v:11.8,ts:"5/6/2026 at 3:00 PM"},{p:"C",v:8.9,ts:"5/6/2026 at 2:30 PM"}],
+     volPhases:[{p:"A",v:3.2,ts:"5/6/2026 at 3:15 PM"},{p:"B",v:2.9,ts:"5/6/2026 at 3:00 PM"},{p:"C",v:2.1,ts:"5/6/2026 at 2:30 PM"}],
+     volPhases:[{p:"A",v:3.2,ts:"5/6/2026 at 3:15 PM"},{p:"B",v:2.9,ts:"5/6/2026 at 3:00 PM"},{p:"C",v:2.1,ts:"5/6/2026 at 2:30 PM"}],
+     periods:{wow:{val:2.1,lbl:"vs last week"},mom:{val:1.8,lbl:"vs last month"},yoy:{val:3.2,lbl:"vs last year"}},
+     pqList:[
+       {type:"Sag",cert:87,dir:"Upstream",phases:"A,B,C",dur:"333ms",dev:"-28.5%",ts:"May 15, 01:21 PM"},
+       {type:"Swell",cert:62,dir:"Downstream",phases:"A,C",dur:"156ms",dev:"+13.4%",ts:"May 14, 11:44 AM"},
+       {type:"Sag",cert:45,dir:"Indeterminate",phases:"B",dur:"89ms",dev:"-9.2%",ts:"May 13, 07:15 AM"},
+       {type:"Sag",cert:73,dir:"Upstream",phases:"A,B",dur:"412ms",dev:"-31.0%",ts:"May 12, 03:30 PM"},
+       {type:"Swell",cert:88,dir:"Upstream",phases:"A,B,C",dur:"201ms",dev:"+16.8%",ts:"May 10, 09:00 AM"}],
+     alerts:[
+       {t:"c",msg:"Current unbalance 12.2% Phase A · motor overheating risk"},
+       {t:"c",msg:"Energy increasing · target ≤ −3%"},
+       {t:"c",msg:"6 sags in 30 days · escalate to utility"},
+       {t:"w",msg:"Voltage unbalance 3.2% · approaching 3% threshold"}]},
+  C:{name:"Chula Vista #3",type:"Warehouse",region:"San Diego Central",area:9100,color:"#0F6E56",
+     eui:88,euiS:"normal",euiR:2,peak:510,lf:0.68,lfS:"warning",kwh:66920,
+     sags:2,swells:1,curUnbal:2.1,curUnbalTs:"5/6/2026 at 11:15 AM",volUnbal:1.2,volUnbalTs:"5/6/2026 at 11:00 AM",pf:0.98,pqR:2,
+     pqPortAvg:{curUnbal:5.3,volUnbal:2.0,pf:0.97},
+     mo:[{m:"Jan",k:71200,pq:4},{m:"Feb",k:69400,pq:3},{m:"Mar",k:68100,pq:2},{m:"Apr",k:66920,pq:3}],
+     phases:[{p:"A",v:2.1,ts:"5/6/2026 at 11:00 AM"},{p:"B",v:1.9,ts:"5/6/2026 at 10:45 AM"},{p:"C",v:2.4,ts:"5/6/2026 at 11:15 AM"}],
+     volPhases:[{p:"A",v:1.2,ts:"5/6/2026 at 11:00 AM"},{p:"B",v:0.9,ts:"5/6/2026 at 10:45 AM"},{p:"C",v:1.4,ts:"5/6/2026 at 11:15 AM"}],
+     volPhases:[{p:"A",v:1.2,ts:"5/6/2026 at 11:00 AM"},{p:"B",v:0.9,ts:"5/6/2026 at 10:45 AM"},{p:"C",v:1.4,ts:"5/6/2026 at 11:15 AM"}],
+     periods:{wow:{val:-1.8,lbl:"vs last week"},mom:{val:-5.2,lbl:"vs last month"},yoy:{val:-6.8,lbl:"vs last year"}},
+     pqList:[
+       {type:"Sag",cert:71,dir:"Upstream",phases:"A,B",dur:"188ms",dev:"-14.2%",ts:"May 18, 09:30 AM"},
+       {type:"Swell",cert:44,dir:"Downstream",phases:"C",dur:"99ms",dev:"+8.1%",ts:"May 11, 02:15 PM"}],
+     alerts:[{t:"w",msg:"Load factor 0.68 · monitor demand profile"}]},
+  D:{name:"Escondido #4",type:"Retail",region:"San Diego Central",area:3200,color:"#E67E22",
+     eui:198,euiS:"warning",euiR:4,peak:224,lf:0.73,lfS:"normal",kwh:52480,
+     sags:4,swells:2,curUnbal:7.4,curUnbalTs:"5/6/2026 at 4:15 PM",volUnbal:2.9,volUnbalTs:"5/6/2026 at 4:00 PM",pf:0.94,pqR:4,
+     pqPortAvg:{curUnbal:5.3,volUnbal:2.0,pf:0.97},
+     mo:[{m:"Jan",k:54100,pq:4},{m:"Feb",k:53200,pq:5},{m:"Mar",k:51800,pq:5},{m:"Apr",k:52480,pq:6}],
+     phases:[{p:"A",v:6.8,ts:"5/6/2026 at 4:00 PM"},{p:"B",v:7.4,ts:"5/6/2026 at 4:15 PM"},{p:"C",v:5.9,ts:"5/6/2026 at 3:45 PM"}],
+     volPhases:[{p:"A",v:2.7,ts:"5/6/2026 at 4:00 PM"},{p:"B",v:2.9,ts:"5/6/2026 at 4:15 PM"},{p:"C",v:2.1,ts:"5/6/2026 at 3:45 PM"}],
+     volPhases:[{p:"A",v:2.7,ts:"5/6/2026 at 4:00 PM"},{p:"B",v:2.9,ts:"5/6/2026 at 4:15 PM"},{p:"C",v:2.1,ts:"5/6/2026 at 3:45 PM"}],
+     periods:{wow:{val:0.4,lbl:"vs last week"},mom:{val:-1.1,lbl:"vs last month"},yoy:{val:-2.3,lbl:"vs last year"}},
+     pqList:[
+       {type:"Sag",cert:82,dir:"Upstream",phases:"A,B,C",dur:"277ms",dev:"-22.3%",ts:"May 16, 03:45 PM"},
+       {type:"Sag",cert:76,dir:"Upstream",phases:"A,B",dur:"301ms",dev:"-19.8%",ts:"May 14, 10:12 AM"},
+       {type:"Swell",cert:55,dir:"Downstream",phases:"B,C",dur:"144ms",dev:"+10.9%",ts:"May 12, 06:30 AM"},
+       {type:"Sag",cert:68,dir:"Upstream",phases:"A",dur:"198ms",dev:"-16.1%",ts:"May 9, 01:00 PM"}],
+     alerts:[
+       {t:"c",msg:"Power factor 0.94 · utility penalty applies"},
+       {t:"c",msg:"Current unbalance 7.4% · check load distribution"},
+       {t:"w",msg:"Energy change below target · not improving fast enough"}]},
+  E:{name:"Oceanside #5",type:"Warehouse",region:"San Diego North",area:7600,color:"#2980B9",
+     eui:104,euiS:"normal",euiR:3,peak:398,lf:0.78,lfS:"normal",kwh:65680,
+     sags:1,swells:1,curUnbal:1.8,curUnbalTs:"5/6/2026 at 9:15 AM",volUnbal:0.9,volUnbalTs:"5/6/2026 at 9:00 AM",pf:0.97,pqR:1,
+     pqPortAvg:{curUnbal:5.3,volUnbal:2.0,pf:0.97},
+     mo:[{m:"Jan",k:68900,pq:3},{m:"Feb",k:67400,pq:2},{m:"Mar",k:66100,pq:2},{m:"Apr",k:65680,pq:2}],
+     phases:[{p:"A",v:1.8,ts:"5/6/2026 at 9:00 AM"},{p:"B",v:1.6,ts:"5/6/2026 at 8:45 AM"},{p:"C",v:2.0,ts:"5/6/2026 at 9:15 AM"}],
+     volPhases:[{p:"A",v:0.9,ts:"5/6/2026 at 9:00 AM"},{p:"B",v:0.7,ts:"5/6/2026 at 8:45 AM"},{p:"C",v:1.0,ts:"5/6/2026 at 9:15 AM"}],
+     periods:{wow:{val:-0.9,lbl:"vs last week"},mom:{val:-3.8,lbl:"vs last month"},yoy:{val:-4.9,lbl:"vs last year"}},
+     pqList:[
+       {type:"Sag",cert:65,dir:"Upstream",phases:"A,B",dur:"155ms",dev:"-11.3%",ts:"May 20, 08:00 AM"},
+       {type:"Swell",cert:38,dir:"Downstream",phases:"C",dur:"77ms",dev:"+6.8%",ts:"May 8, 03:30 PM"}],
+     alerts:[]}
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let curSite="B", curView="portfolio", curFilter="all", curTime="this-month";
+let eSortCol="eui", eSortDir="desc", pqSortCol="events", pqSortDir="desc";
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function sc(s){
+  if(s==="normal") return{bg:"#E8F5E9",txt:"#1B5E20",dot:"#27AE60",brd:"#C8E6C9"};
+  if(s==="warning")return{bg:"#FFFFF0",txt:"#7A4A0A",dot:"#F39C12",brd:"#FFE082"};
+  return{bg:"#FDECEC",txt:"#7F1D1D",dot:"#E74C3C",brd:"#FFCDD2"};
+}
+
+// EUI threshold coloring · based on % vs reference (portfolio or region)
+// >30% below = Excellent, 15–30% below = Good, ±15% = Average, 15–30% above = Below Target, >30% above = Poor
+function euiBadge(val,ref){
+  const pct=Math.round((val/ref-1)*100);
+  const sign=pct>0?"+":"";
+  if(pct<=-30) return{cls:"good",txt:`${sign}${pct}% · Excellent`};
+  if(pct<=-15) return{cls:"good",txt:`${sign}${pct}% · Good`};
+  if(pct<=15)  return{cls:"warn",txt:`${sign}${pct}% · Average`};
+  if(pct<=30)  return{cls:"warn",txt:`${sign}${pct}% · Below Target`};
+  return{cls:"bad",txt:`${sign}${pct}% · Poor`};
+}
+
+// Load Factor threshold coloring
+// ≥0.80 Excellent · 0.70–0.80 Good · 0.50–0.70 Average · <0.50 Poor
+function lfStatus(lf){
+  if(lf>=0.80) return{s:"normal",txt:"Excellent ≥ 0.80"};
+  if(lf>=0.70) return{s:"normal",txt:"Good ≥ 0.70"};
+  if(lf>=0.50) return{s:"warning",txt:"Average · below 0.70 target"};
+  return{s:"critical",txt:"Poor · demand charges high"};
+}
+
+// Period change coloring · target ≤ −3%/period
+function periodStatus(val){
+  return{s:"none",txt:(val>0?"+":"")+val+"% vs prior period"};
+}
+
+// Current Unbalance · NEMA MG-1: <2% ideal · >5% warning · >10% critical
+function cuStatus(v){
+  if(v>=10) return{s:"critical",txt:"Critical >10% · motor damage risk"};
+  if(v>=5)  return{s:"warning", txt:"Warning >5% · elevated, monitor closely"};
+  if(v>=2)  return{s:"normal",  txt:"Slightly elevated · ideal <2%"};
+  return{s:"normal",txt:"Excellent · below 2% ideal"};
+}
+
+// Voltage Unbalance · NEMA: <1% ideal · >3% warning · >5% critical
+function vuStatus(v){
+  if(v>=5) return{s:"critical",txt:"Critical >5% · equipment damage risk"};
+  if(v>=3) return{s:"warning", txt:"Warning >3% · above threshold"};
+  if(v>=1) return{s:"normal",  txt:"Slightly elevated · ideal <1%"};
+  return{s:"normal",txt:"Excellent · below 1% ideal"};
+}
+
+// Power Factor · target ≥ 0.95 (utility penalty threshold)
+function pfStatus(v){
+  if(v<0.95) return{s:"critical",txt:"Below 0.95 · utility penalty applies"};
+  if(v<0.97) return{s:"warning", txt:"Approaching 0.95 · monitor"};
+  return{s:"normal",txt:"Good · no utility penalty"};
+}
+
+// PQ event count coloring vs portfolio avg
+function pqStatus(tot,portAvg){
+  const pct=Math.round((tot/portAvg-1)*100);
+  if(tot<=2)   return{s:"normal",txt:`Low · ${tot} events (fleet avg ${portAvg})`};
+  if(pct<=0)   return{s:"normal",txt:`At or below fleet avg (${portAvg})`};
+  if(pct<=50)  return{s:"warning",txt:`+${pct}% above fleet avg (${portAvg})`};
+  return{s:"critical",txt:`+${pct}% above fleet avg · investigate`};
+}
+
+// Confidence % coloring
+function confColor(pct){
+  if(pct>=70) return"#1B5E20";
+  if(pct>=40) return"#7A4A0A";
+  return"#C0392B";
+}
+function confBg(pct){
+  if(pct>=70) return"#E8F5E9";
+  if(pct>=40) return"#FFFFF0";
+  return"#FDECEC";
+}
+
+function vsChip(val,ref,lowerBetter,suffix){
+  const diff=+(val-ref).toFixed(1), pct=Math.round(diff/ref*100);
+  const bad=lowerBetter?diff>0:diff<0, good=lowerBetter?diff<0:diff>0;
+  const cls=bad?"bad":good?"good":"";
+  return{cls,txt:`${diff>0?"+":""}${pct}% (${diff>0?"+":""}${diff}${suffix||""})`};
+}
+function prog(pct,col){return`<div class="prog-track"><div class="prog-fill" style="width:${Math.min(pct,100)}%;background:${col}"></div></div>`;}
+function rankDots(r){return[1,2,3,4,5].map(n=>`<div class="rank-dot" style="${n===r?"background:#0F1E3C;color:#fff":""}">${n}</div>`).join("");}
+function rankPill(r,total,col){
+  const pct=Math.round((1-(r-1)/Math.max(total-1,1))*100);
+  return`<div style="display:inline-flex;align-items:center;gap:6px;background:#F8FAFC;border:1px solid #E0E8F0;border-radius:20px;padding:3px 10px;">
+    <span style="font-size:11px;font-weight:700;font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;color:#0F1E3C">#${r} of ${total}</span>
+    <div style="width:50px;height:5px;background:#E0E8F0;border-radius:3px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${col};border-radius:3px;"></div></div>
+  </div>`;
+}
+
+// Store tooltip content by ID to avoid HTML-in-attribute issues
+const TIP_STORE = {};
+let tipIdx = 0;
+function tip(html){
+  const id = "tip"+(tipIdx++);
+  TIP_STORE[id] = html;
+  return`<span class="tip-icon" data-tip="${id}" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">i</span>`;
+}
+function showTip(e,el){
+  const id=el.getAttribute("data-tip");
+  const t=document.getElementById("g-tip");
+  t.innerHTML=TIP_STORE[id]||"";
+  t.style.display="block";
+  const x=e.clientX+14, y=e.clientY+14;
+  const W=window.innerWidth, H=window.innerHeight;
+  t.style.left=(x+260>W?W-266:x)+"px";
+  t.style.top=(y+150>H?e.clientY-160:y)+"px";
+}
+function hideTip(){document.getElementById("g-tip").style.display="none";}
+
+// Rich tooltip content · defined once, reused everywhere
+const TIPS = {
+  eui: () => `<b>Energy Use Intensity (EUI)</b><br>Formula: kWh ÷ m²<br>Normalizes consumption by floor area so buildings of different sizes can be fairly compared. A larger building naturally uses more energy · EUI removes that bias.<br><br>No universal threshold exists. Good or poor is always relative to your own portfolio and region · shown via the vs Portfolio and vs Region chips.`,
+  peak: () => `<b>Peak Demand (kW)</b><br>The highest kW draw recorded in any 5-minute interval during the billing period.<br><br>Utilities charge a demand charge based on this peak · even if it lasted just minutes. Lower is better. Reduce through load scheduling and avoiding simultaneous equipment startups.`,
+  lf: () => `<b>Load Factor</b><br>Formula: Avg kW ÷ Peak kW<br>Measures how consistently electricity is used relative to the worst spike. A score of 1.0 = perfectly flat. A low score means large spikes · the site pays a demand charge far above what it typically uses.<br><br><b>Thresholds:</b><br>🟢 ≥ 0.80 = Excellent<br>🟢 0.70–0.80 = Good<br>🟡 0.50–0.70 = Average<br>🔴 &lt; 0.50 = Poor`,
+  change: (period) => `<b>Energy Change · ${period}</b><br>Formula: (kWh this period − kWh prior period) ÷ kWh prior period × 100<br><br>Shows whether consumption went up or down. Negative = improvement.<br><br><b>Thresholds:</b><br>🟢 ≤ −3% = On target<br>🟡 −3% to 0% = Improving but short of target<br>🔴 &gt; 0% = Consumption increasing`,
+  pqEvents: () => `<b>PQ Events (Total)</b><br>Count of voltage sags and swells detected in the selected period.<br><br><b>Sag:</b> brief voltage drop · can reset PLCs and trip drives.<br><b>Swell:</b> brief voltage spike · stresses insulation and shortens equipment life.<br><br><b>Thresholds vs fleet average:</b><br>🟢 At or below fleet avg = Normal<br>🟡 Up to +50% above avg = Monitor<br>🔴 &gt;+50% above avg = Investigate`,
+  curUnbal: () => `<b>Current Unbalance (%)</b><br>Formula: (Max phase deviation from 3-phase avg) ÷ Avg × 100<br><br>Shows the worst single phase · not the average of all three. Imbalanced current causes motors to run hotter and fail earlier.<br><br><b>Thresholds (NEMA MG-1):</b><br>🟢 &lt; 2% = Ideal<br>🟡 2–5% = Slightly elevated<br>🟠 5–10% = Warning<br>🔴 &gt; 10% = Critical`,
+  volUnbal: () => `<b>Voltage Unbalance (%)</b><br>Formula: (Max phase V deviation from avg) ÷ Avg V × 100<br><br>Shows the worst phase. Even small voltage imbalance degrades motors and drives · 3.5% can cut motor efficiency by 17%.<br><br><b>Thresholds (NEMA):</b><br>🟢 &lt; 1% = Ideal<br>🟡 1–3% = Slightly elevated<br>🟠 3–5% = Warning<br>🔴 &gt; 5% = Critical`,
+  pf: () => `<b>Power Factor</b><br>Formula: Real Power (kW) ÷ Apparent Power (kVA)<br><br>Measures how efficiently electricity is used. A low power factor means reactive power is circulating in the wiring · you're billed for it without it doing useful work.<br><br><b>Thresholds:</b><br>🟢 ≥ 0.97 = Good<br>🟡 0.95–0.97 = Approaching penalty threshold<br>🔴 &lt; 0.95 = Utility penalty surcharge applies`,
+  vsPort: () => `<b>vs Portfolio (EUI)</b><br>How this site's EUI compares to the average of all sites in the fleet. Tells you whether this site is an outlier within your own portfolio.<br><br><b>Thresholds:</b><br>🟢 &gt; 30% below avg = Excellent<br>🟢 15–30% below avg = Good<br>🟡 Within ±15% = Average<br>🟠 15–30% above avg = Below Target<br>🔴 &gt; 30% above avg = Poor`,
+  vsReg: () => `<b>vs Region (EUI)</b><br>How this site's EUI compares to other sites in the same geographic region within this portfolio. A site may look average fleet-wide but be an outlier regionally · or vice versa.<br><br><b>Thresholds:</b><br>🟢 &gt; 30% below regional avg = Excellent<br>🟢 15–30% below = Good<br>🟡 Within ±15% = Average<br>🟠 15–30% above = Below Target<br>🔴 &gt; 30% above = Poor`,
+  conf: () => `<b>Confidence %</b><br>How certain the meter is about the directional call · whether the event came from upstream (utility) or downstream (internal equipment).<br><br>The event itself is always confirmed. The confidence % only applies to direction.<br><br><b>Thresholds:</b><br>🟢 ≥ 70% = High confidence<br>🟡 40–69% = Uncertain<br>🔴 &lt; 40% = Indeterminate`,
+  type: () => `<b>Event Type</b><br><b>Sag:</b> brief voltage drop. Causes: motor startups, grid faults, utility switching. Can reset PLCs and trip variable frequency drives.<br><br><b>Swell:</b> brief voltage spike. Causes: sudden load disconnection, capacitor switching. Stresses insulation and shortens equipment life.`,
+  dir: () => `<b>Direction</b><br>Where the event originated.<br><br><b>Upstream</b> = utility grid. Outside your control · contact the utility if events are frequent.<br><b>Downstream</b> = inside the building. Likely your own equipment · large motors, HVAC compressors, or switching loads.<br><b>Indeterminate</b> = meter could not determine direction with sufficient certainty.`,
+  portfolioEUI: () => `<b>Avg EUI</b><br>Formula: mean of all site EUIs (kWh ÷ m²) across the portfolio. This is the reference point used for every vs Portfolio comparison.`,
+  totalPQ: () => `<b>Total PQ Events</b><br>All voltage sags and swells across all sites in the selected period. A sag is a brief voltage drop; a swell is a brief spike. Both are detected by each site's main electrical meter.`,
+  euiRank: () => `<b>EUI Rank</b><br>Sites ranked from lowest to highest EUI. Rank 1 = most efficient. Lower is always better.`,
+  pqRank: () => `<b>PQ Rank</b><br>Sites ranked from fewest to most PQ events. Rank 1 = healthiest power quality. Lower is always better.`,
+  dirSplit: () => `<b>Fleet PQ Direction Split</b><br>Of all PQ events with a confirmed direction across the fleet, what percentage originated upstream (utility grid) vs downstream (inside your buildings).<br><br><b>Upstream</b> = utility's responsibility. High upstream % warrants contacting your utility provider.<br><b>Downstream</b> = your equipment. High downstream % points to internal causes — large motors, HVAC compressors, switching loads.<br><br>Indeterminate events (meter could not confirm direction) are excluded from this calculation and shown separately.`,
+  worstEUI: () => `<b>Worst EUI Site</b><br>The site with the highest Energy Use Intensity — least efficient in the fleet. Shown alongside its gap vs the portfolio average to quantify the improvement opportunity.`,
+  sags: () => `<b>Voltage Sags</b><br>Brief drops in voltage below the normal threshold. Common causes: large motor startups, grid faults, utility switching.<br><br>Sags can reset PLCs, trip variable frequency drives, and corrupt in-progress operations. Even a single sag can cause costly downtime.`,
+  swells: () => `<b>Voltage Swells</b><br>Brief spikes in voltage above the normal threshold. Common causes: sudden disconnection of large loads, capacitor switching.<br><br>Swells stress insulation and shorten the life of motors, drives, and sensitive equipment.`,
+  totalEvents: () => `<b>Total PQ Events</b><br>Combined count of voltage sags and swells detected at this site in the selected period. Higher counts relative to the fleet average indicate a site with elevated power quality risk.`,
+  vsPortPQ: () => `<b>vs Portfolio Avg (PQ Events)</b><br>How this site's event count compares to the fleet average.<br><br><b>Thresholds:</b><br>🟢 At or below fleet avg = Normal<br>🟡 Up to +50% above avg = Monitor<br>🔴 &gt;+50% above avg = Investigate`,
+};
+
+
+// period label based on time dropdown
+function periodLabel(){
+  const map={
+    "today":"vs Yesterday","this-week":"Week over Week","last-week":"Week over Week",
+    "this-month":"Month over Month","last-month":"Month over Month",
+    "last-3":"vs Prior 3 Months","this-year":"Year over Year","last-year":"Year over Year"
+  };
+  return map[curTime]||"Month over Month";
+}
+function periodKey(){
+  if(curTime==="today"||curTime==="this-week"||curTime==="last-week") return"wow";
+  if(curTime==="this-year"||curTime==="last-year") return"yoy";
+  return"mom";
+}
+
+// sort helper
+function sortData(ids,col,dir){
+  return [...ids].sort((a,b)=>{
+    const da=DATA[a],db=DATA[b];
+    let va,vb;
+    if(col==="name"){va=da.name;vb=db.name;return dir==="asc"?va.localeCompare(vb):vb.localeCompare(va);}
+    if(col==="eui"){va=da.eui;vb=db.eui;}
+    else if(col==="vsport"){va=da.eui-PORT_AVG_EUI;vb=db.eui-PORT_AVG_EUI;}
+    else if(col==="vsreg"){va=da.eui-(getRegionAvgEUI(da.region)||PORT_AVG_EUI);vb=db.eui-(getRegionAvgEUI(db.region)||PORT_AVG_EUI);}
+    else if(col==="peak"){va=da.peak;vb=db.peak;}
+    else if(col==="lf"){va=da.lf;vb=db.lf;}
+    else if(col==="change"){va=da.periods[periodKey()].val;vb=db.periods[periodKey()].val;}
+    else if(col==="events"){va=da.sags+da.swells;vb=db.sags+db.swells;}
+    else if(col==="sags"){va=da.sags;vb=db.sags;}
+    else if(col==="swells"){va=da.swells;vb=db.swells;}
+    else if(col==="vsportpq"){va=da.sags+da.swells;vb=db.sags+db.swells;}
+    else if(col==="cubal"){va=da.curUnbal;vb=db.curUnbal;}
+    else if(col==="vubal"){va=da.volUnbal;vb=db.volUnbal;}
+    else if(col==="pf"){va=da.pf;vb=db.pf;}
+    else{va=0;vb=0;}
+    return dir==="asc"?va-vb:vb-va;
+  });
+}
+function thClick(col,tableKey){
+  if(tableKey==="e"){
+    if(eSortCol===col)eSortDir=eSortDir==="desc"?"asc":"desc";
+    else{eSortCol=col;eSortDir="desc";}
+  } else {
+    if(pqSortCol===col)pqSortDir=pqSortDir==="desc"?"asc":"desc";
+    else{pqSortCol=col;pqSortDir="desc";}
+  }
+  if(curView==="portfolio")renderPortfolio();
+}
+function th(label,col,tableKey,active,dir,tipTxt){
+  const cls=active?(dir==="desc"?"sort-desc":"sort-asc"):"";
+  const t=tipTxt?tip(tipTxt):"";
+  return`<th class="${cls}" onclick="thClick('${col}','${tableKey}')">${label}${t}<span class="sort-tri"></span></th>`;
+}
+
+// ─── SIDEBAR ──────────────────────────────────────────────────────────────────
+function buildSidebar(){
+  const q=(document.getElementById("site-search")||{}).value||"";
+  const byPQ=[...SITE_IDS].sort((a,b)=>(DATA[b].sags+DATA[b].swells)-(DATA[a].sags+DATA[a].swells));
+  const worstEUI=[...SITE_IDS].sort((a,b)=>DATA[b].eui-DATA[a].eui)[0];
+  const bestEUI=[...SITE_IDS].sort((a,b)=>DATA[a].eui-DATA[b].eui)[0];
+  const worstPQ=byPQ[0], bestPQ=byPQ[byPQ.length-1];
+  const sortedIds=[...SITE_IDS].sort((a,b)=>DATA[a].name.localeCompare(DATA[b].name));
+  document.getElementById("sidebar-list").innerHTML=sortedIds.map(k=>{
+    const d=DATA[k];
+    const portAvgEv=SITE_IDS.reduce((s,k)=>s+DATA[k].sags+DATA[k].swells,0)/SITE_IDS.length;
+    if(curFilter==="pq"&&(d.sags+d.swells)<=portAvgEv)return"";
+    if(curFilter!=="all"&&curFilter!=="pq")return"";
+    if(q&&!d.name.toLowerCase().includes(q.toLowerCase()))return"";
+    const dotCol=d.alerts.filter(a=>a.t==="c").length?"#E74C3C":d.alerts.length?"#F39C12":"#27AE60";
+    const isWorst=k===worstEUI||k===worstPQ, isBest=k===bestEUI||k===bestPQ;
+    const tri=isWorst?'<span style="color:#E74C3C;font-size:11px">▼</span>':isBest?'<span style="color:#27AE60;font-size:11px">▲</span>':"";
+    return`<div class="site-row${k===curSite&&curView==="site"?" active":""}" onclick="drillTo('${k}')">
+      <div class="site-dot" style="background:${dotCol}"></div>
+      <div class="site-info"><div class="site-name">${d.name}</div><div class="site-meta">${d.region}</div></div>
+      ${tri}
+    </div>`;
+  }).join("")||`<div style="padding:18px;text-align:center;color:#aaa;font-size:12px">No sites match</div>`;
+}
+function setFilter(f,el){
+  curFilter=f;
+  document.querySelectorAll(".filter-chip").forEach(c=>c.classList.remove("active"));
+  el.classList.add("active");buildSidebar();
+}
+
+// ─── TIME SELECT ──────────────────────────────────────────────────────────────
+function timeLabel(){
+  const map={"today":"Today","this-week":"This Week","last-week":"Last Week","this-month":"This Month",
+    "last-month":"Last Month","last-3":"Last 3 Months","this-year":"This Year","last-year":"Last Year"};
+  return map[curTime]||"This Month";
+}
+function timeSelectHtml(id){
+  const opts=["today","this-week","last-week","this-month","last-month","last-3","this-year","last-year"];
+  const lbls=["Today","This Week","Last Week","This Month","Last Month","Last 3 Months","This Year","Last Year"];
+  return`<select class="time-select" id="${id}" onchange="onTimeChange(this.value)">${opts.map((v,i)=>`<option value="${v}"${v===curTime?" selected":""}>${lbls[i]}</option>`).join("")}</select>`;
+}
+function onTimeChange(v){
+  curTime=v;
+  if(curView==="portfolio")renderPortfolio();
+  else renderSite(curSite);
+}
+
+// ─── PORTFOLIO ────────────────────────────────────────────────────────────────
+function renderPortfolio(){
+  curView="portfolio";
+  const sb=document.querySelector(".sidebar");if(sb)sb.style.display="none";
+  buildSidebar();
+  const sortedE=sortData(SITE_IDS,eSortCol,eSortDir);
+  const sortedPQ=sortData(SITE_IDS,pqSortCol,pqSortDir);
+  const worstEUI=sortData(SITE_IDS,"eui","desc")[0];
+  const bestEUI=sortData(SITE_IDS,"eui","asc")[0];
+  const worstPQ=sortData(SITE_IDS,"events","desc")[0];
+  const bestPQ=sortData(SITE_IDS,"events","asc")[0];
+  const pLabel=periodLabel();
+
+  document.getElementById("main-content").innerHTML=`
+  <div class="top-controls">
+    <div><div class="page-title">Portfolio Overview</div><div class="page-sub">5 sites · ${timeLabel()} · Main electrical meter</div></div>
+    <div class="controls-right">
+      <div class="view-toggle">
+        <button class="view-btn active">⊞ Portfolio</button>
+        <button class="view-btn" onclick="switchView('site')">≡ Site Detail</button>
+      </div>
+      ${timeSelectHtml("ts-port")}
+    </div>
+  </div>
+  <div class="pf-summary">
+    <div class="pf-stat">${(()=>{const avgLF=+(Object.values(DATA).reduce((s,x)=>s+x.lf,0)/SITE_IDS.length).toFixed(2);const lfKpiCol=avgLF>=0.70?"#27AE60":avgLF>=0.50?"#E67E22":"#E74C3C";return`<div class="pf-stat-label">Avg Load Factor ${tip(TIPS.lf())}</div><div class="pf-stat-value" style="color:${lfKpiCol}">${avgLF}</div><div class="pf-stat-sub">target &ge; 0.70 · all sites</div>`;})()}</div>
+    <div class="pf-stat"><div class="pf-stat-label">Avg EUI ${tip(TIPS.portfolioEUI())}</div><div class="pf-stat-value" style="color:#0F1E3C">${PORT_AVG_EUI}</div><div class="pf-stat-sub">kWh / m² / yr · fleet mean</div></div>
+    <div class="pf-stat"><div class="pf-stat-label">Total PQ Events ${tip(TIPS.totalPQ())}</div><div class="pf-stat-value" style="color:#0F1E3C">${SITE_IDS.reduce((s,k)=>s+DATA[k].sags+DATA[k].swells,0)}</div><div class="pf-stat-sub">sags + swells · ${timeLabel()}</div></div>
+    <div class="pf-stat">${(()=>{
+      const allEv=SITE_IDS.flatMap(k=>DATA[k].pqList||[]);
+      const up=allEv.filter(e=>e.dir==="Upstream").length;
+      const dn=allEv.filter(e=>e.dir==="Downstream").length;
+      const indet=allEv.filter(e=>e.dir==="Indeterminate").length;
+      const confirmed=up+dn;
+      const label='<div class="pf-stat-label">PQ Direction Split '+tip(TIPS.dirSplit())+'</div>';
+      if(confirmed===0) return label+'<div class="pf-stat-value" style="color:#9AA3B2;font-size:16px">Insufficient data</div><div class="pf-stat-sub">no confirmed direction data</div>';
+      const upPct=Math.round(up/confirmed*100);
+      const dnPct=100-upPct;
+      const tie=upPct===dnPct;
+      const dominant=upPct>=dnPct?"Upstream":"Downstream";
+      const domPct=upPct>=dnPct?upPct:dnPct;
+      const valTxt=tie?"50 / 50":domPct+"% "+dominant;
+      const sub=tie?"check both sources":dominant==="Upstream"?"utility-side · contact provider":"equipment-side · check internal loads";
+      return label+'<div class="pf-stat-value" style="color:#0F1E3C;font-size:20px">'+valTxt+'</div><div class="pf-stat-sub">'+sub+'</div>';
+    })()}</div>
+  </div>
+
+  <div class="pf-section">
+    <div class="pf-section-hdr" style="border-left:3px solid #1A5EA8">
+      <span style="font-size:10px;font-weight:700;background:#1A5EA8;color:#fff;padding:2px 6px;border-radius:4px">P1</span>
+      <span style="font-size:12px;font-weight:700;color:#0F1E3C">Electrical · Site Rankings</span>
+      <span style="font-size:10px;color:#aaa;margin-left:auto">Click any column header to sort</span>
+    </div>
+    <table class="pf-table"><thead><tr>
+      ${th("Rank","eui","e",false,"desc",TIPS.euiRank())}
+      ${th("Site","name","e",eSortCol==="name",eSortDir)}
+      ${th("EUI","eui","e",eSortCol==="eui",eSortDir,TIPS.eui())}
+      ${th("vs Portfolio EUI","vsport","e",eSortCol==="vsport",eSortDir,TIPS.vsPort())}
+      ${th("vs Region EUI","vsreg","e",eSortCol==="vsreg",eSortDir,TIPS.vsReg())}
+      ${th("Peak Demand","peak","e",eSortCol==="peak",eSortDir,TIPS.peak())}
+      ${th("Load Factor","lf","e",eSortCol==="lf",eSortDir,TIPS.lf())}
+      ${th(pLabel,"change","e",eSortCol==="change",eSortDir,TIPS.change(timeLabel()))}
+      <th></th>
+    </tr></thead><tbody>${sortedE.map((k,i)=>{
+      const d=DATA[k];
+      const regAvg=getRegionAvgEUI(d.region)||PORT_AVG_EUI;
+      const vpD=Math.round((d.eui/PORT_AVG_EUI-1)*100), vrD=Math.round((d.eui/regAvg-1)*100);
+      const pv=d.periods[periodKey()].val;
+      const pvS="";
+      const rc="#64748B";
+      const tri=k===worstEUI?'<span style="color:#E74C3C"> ▼</span>':k===bestEUI?'<span style="color:#27AE60"> ▲</span>':"";
+      return`<tr>
+        <td><span class="pf-rank" style="background:${rc}">${i+1}</span></td>
+        <td style="color:#0F1E3C;font-size:12px">${d.name}</td>
+        
+        <td style="font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:#1B2A4A">${d.eui}</td>
+        <td><span class="badge ${vpD>10?"badge-red":vpD>-10?"badge-amber":"badge-green"}">${vpD>0?"+":""}${vpD}%</span></td>
+        <td><span class="badge ${vrD>10?"badge-red":vrD>-10?"badge-amber":"badge-green"}">${vrD>0?"+":""}${vrD}%</span></td>
+        <td style="font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums">${d.peak} kW</td>
+        <td><span class="badge ${d.lfS==="critical"?"badge-red":d.lfS==="warning"?"badge-amber":"badge-green"}">${d.lf.toFixed(2)}</span></td>
+        <td style="font-size:12px;color:#0F1E3C">${pv>0?"+":""}${pv}%</td>
+        <td><button class="drill-btn" onclick="drillTo('${k}')">View →</button></td></tr>`;
+    }).join("")}</tbody></table>
+  </div>
+
+  <div class="pf-section">
+    <div class="pf-section-hdr" style="border-left:3px solid #0F1E3C">
+      <span style="font-size:10px;font-weight:700;background:#0F1E3C;color:#fff;padding:2px 6px;border-radius:4px">P2</span>
+      <span style="font-size:12px;font-weight:700;color:#0F1E3C">Power Quality · Site Rankings</span>
+      <span style="font-size:10px;color:#aaa;margin-left:auto">Click any column header to sort</span>
+    </div>
+    <table class="pf-table"><thead><tr>
+      ${th("Rank","events","pq",false,"desc",TIPS.pqRank())}
+      ${th("Site","name","pq",pqSortCol==="name",pqSortDir)}
+      ${th("Total Events","events","pq",pqSortCol==="events",pqSortDir,TIPS.totalEvents())}
+      ${th("Sags","sags","pq",pqSortCol==="sags",pqSortDir,TIPS.sags())}
+      ${th("Swells","swells","pq",pqSortCol==="swells",pqSortDir,TIPS.swells())}
+      ${th("vs Portfolio Avg","vsportpq","pq",pqSortCol==="vsportpq",pqSortDir,TIPS.vsPortPQ())}
+      ${th("Current Unbalance","cubal","pq",pqSortCol==="cubal",pqSortDir,TIPS.curUnbal())}
+      ${th("Voltage Unbalance","vubal","pq",pqSortCol==="vubal",pqSortDir,TIPS.volUnbal())}
+      ${th("Power Factor","pf","pq",pqSortCol==="pf",pqSortDir,TIPS.pf())}
+      <th></th>
+    </tr></thead><tbody>${sortedPQ.map((k,i)=>{
+      const d=DATA[k]; const tot=d.sags+d.swells;
+      const evDiff=Math.round((tot/PORT_AVG_EVENTS-1)*100);
+      const rc="#64748B";
+      const tri=k===worstPQ?'<span style="color:#E74C3C"> ▼</span>':k===bestPQ?'<span style="color:#27AE60"> ▲</span>':"";
+      const cuCol=d.curUnbal>=10?"#E74C3C":d.curUnbal>=5?"#E67E22":d.curUnbal>=2?"#E67E22":"#27AE60";
+      const vuCol=d.volUnbal>=5?"#E74C3C":d.volUnbal>=3?"#E67E22":"#27AE60";
+      const pfCol=d.pf<0.95?"#E74C3C":d.pf<0.97?"#E67E22":"#27AE60";
+      return`<tr>
+        <td><span class="pf-rank" style="background:${rc}">${i+1}</span></td>
+        <td style="color:#0F1E3C;font-size:12px">${d.name}</td>
+        <td style="color:#0F1E3C;font-size:12px">${tot}</td>
+        <td style="font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;color:#1B2A4A">${d.sags}</td>
+        <td style="font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;color:#1B2A4A">${d.swells}</td>
+        <td><span class="badge ${evDiff>0?"badge-red":evDiff>-30?"badge-amber":"badge-green"}">${evDiff>0?"+":""}${evDiff}% (avg ${PORT_AVG_EVENTS})</span></td>
+        <td style="font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:${cuCol}">${d.curUnbal}%</td>
+        <td style="font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:${vuCol}">${d.volUnbal}%</td>
+        <td style="font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:${pfCol}">${d.pf}</td>
+        <td><button class="drill-btn" onclick="drillTo('${k}')">View →</button></td></tr>`;
+    }).join("")}</tbody></table>
+  </div>
+
+  <div class="dimmed-wrap">
+    <div class="dimmed-section">
+      <div class="pf-section">
+        <div class="pf-section-hdr" style="border-left:3px solid #0F6E56">
+          <span style="font-size:10px;font-weight:700;background:#0F6E56;color:#fff;padding:2px 6px;border-radius:4px">P3</span>
+          <span style="font-size:12px;font-weight:700;color:#0F1E3C">Carbon & ESG · Coming Soon</span>
+        </div>
+        <table class="pf-table"><thead><tr><th>Site</th><th>CUI</th><th>Scope 2</th><th>Carbon Change</th><th>vs Baseline</th></tr></thead>
+        <tbody>${SITE_IDS.map(k=>`<tr><td>${DATA[k].name}</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`).join("")}</tbody></table>
+      </div>
+    </div>
+    <div class="dimmed-overlay"><div class="dimmed-label">🔒 Requires gas meter + electricity for full Scope 1 + 2</div></div>
+  </div>
+  <div class="footer">Signals: net_energy_interval_kwh · ac_power_kw · current_A · voltage_V · power_factor · pq_event_log · floor_area_m2</div>`;
+}
+
+// ─── SITE DETAIL ──────────────────────────────────────────────────────────────
+function renderSite(k){
+  curView="site"; curSite=k;
+  const sb=document.querySelector(".sidebar");if(sb)sb.style.display="flex";
+  buildSidebar();
+  const d=DATA[k];
+  const pkey=periodKey(), pLabel=periodLabel();
+  const pv=d.periods[pkey].val;
+  const pvSt=periodStatus(pv);
+  const regAvgEUI = getRegionAvgEUI(d.region)||PORT_AVG_EUI;
+  const regAvgEvents = getRegionAvgEvents(d.region)||PORT_AVG_EVENTS;
+  const euiVP=euiBadge(d.eui,PORT_AVG_EUI);
+  const euiVR=euiBadge(d.eui,regAvgEUI);
+  const cuVP=vsChip(d.curUnbal,d.pqPortAvg.curUnbal,true,"%");
+  const vuVP=vsChip(d.volUnbal,d.pqPortAvg.volUnbal,true,"%");
+  const pfVP=vsChip(d.pf,d.pqPortAvg.pf,false);
+  const tot=d.sags+d.swells;
+  const evVP=vsChip(tot,PORT_AVG_EVENTS,true," events");
+  const cuSt=cuStatus(d.curUnbal);
+  const vuSt=vuStatus(d.volUnbal);
+  const pfSt=pfStatus(d.pf);
+  const pqSt=pqStatus(tot,PORT_AVG_EVENTS);
+  const lfSt=lfStatus(d.lf);
+
+  function mcard(label,val,unit,status,stxt,acc,vp,vr,tipTxt,ts,badgeStatus){
+    const s=sc(badgeStatus||status);
+    const tipHtml=tipTxt?tip(tipTxt):"";
+    const vpC=vp?`<span class="vs-chip ${vp.cls}" title="vs your own fleet average">${vp.txt}</span>`:"";
+    const vrC=vr?`<span class="vs-chip ${vr.cls}" title="vs similar buildings in the same geographic location">${vr.txt}</span>`:"";
+    const tsHtml=ts?`<div style="font-size:9px;color:#aaa;margin-top:5px;display:flex;align-items:center;gap:3px"><span style="opacity:.5">🕐</span>${ts}</div>`:"";
+    return`<div class="metric-card" style="border-top-color:${acc}">
+      <div class="metric-label" style="color:#888">${label}${tipHtml}</div>
+      <div class="metric-value" style="color:${status==='critical'?'#E74C3C':status==='warning'?'#E67E22':'#0F1E3C'}">${val}</div>
+      <div class="metric-unit">${unit}</div>
+      ${stxt?status==="none"?`<div style="font-size:10px;color:#64748B;margin-top:4px">${stxt}</div>`:`<div class="metric-status" style="background:${s.bg};border:1px solid ${s.brd};color:${s.txt}"><span class="status-dot" style="background:${s.dot}"></span>${stxt}</div>`:""}
+      ${vpC||vrC?`<div class="vs-row" style="margin-top:4px">${vpC}${vrC}</div>`:""}
+      ${tsHtml}
+    </div>`;
+  }
+
+  document.getElementById("main-content").innerHTML=`
+  <div class="top-controls">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:2px">
+        <div class="page-title">${d.name}</div>
+        <div style="display:flex;gap:4px">${(()=>{
+          const sorted=[...SITE_IDS].sort((a,b)=>DATA[a].name.localeCompare(DATA[b].name));
+          const idx=sorted.indexOf(k);
+          const prevK=idx>0?sorted[idx-1]:null;
+          const nextK=idx<sorted.length-1?sorted[idx+1]:null;
+          const btnStyle='padding:3px 10px;border-radius:7px;background:#F0F2F7;color:#0C1829;font-size:11px;font-weight:600;cursor:pointer;border:1px solid #E4E7EE;font-family:inherit';
+          return (prevK?`<button onclick="drillTo('${prevK}')" style="${btnStyle}">&#8592; ${DATA[prevK].name}</button>`:'')
+               + (nextK?`<button onclick="drillTo('${nextK}')" style="${btnStyle}">${DATA[nextK].name} &#8594;</button>`:'');
+        })()}</div>
+      </div>
+      <div class="page-sub">${d.region} · ${d.area.toLocaleString()} m² · ${timeLabel()}</div>
+    </div>
+    <div class="controls-right">
+      <div class="view-toggle">
+        <button class="view-btn" onclick="switchView('portfolio')">⊞ Portfolio</button>
+        <button class="view-btn active">≡ Site Detail</button>
+      </div>
+      ${timeSelectHtml("ts-site")}
+    </div>
+  </div>
+
+  <div class="bldg-strip" style="border-left-color:${d.color}">
+    <div>
+      <div style="font-size:14px;font-weight:700;color:#0F1E3C">${d.name}</div>
+      <div style="font-size:11px;color:#999;margin-top:1px">${d.region} · ${d.area.toLocaleString()} m²</div>
+    </div>
+    <div class="bldg-stats">
+      <div>
+        <div class="stat-label">EUI Rank ${tip(TIPS.euiRank())}</div>
+        ${rankPill(d.euiR,SITE_IDS.length,"#64748B")}
+      </div>
+      <div>
+        <div class="stat-label">PQ Rank ${tip(TIPS.pqRank())}</div>
+        ${rankPill(d.pqR,SITE_IDS.length,"#64748B")}
+      </div>
+    </div>
+  </div>
+
+  <div class="section-hdr" style="background:#F8FAFC;border-left-color:#0F1E3C">
+    <span class="section-badge" style="background:#0F1E3C">P1</span>
+    <span style="font-size:12px;font-weight:600;color:#0F1E3C">Electrical Benchmarking</span>
+  </div>
+  <div class="metric-grid">
+    ${mcard("Energy Use Intensity (EUI)",d.eui,`kWh/m² · Fleet avg ${PORT_AVG_EUI} · Region avg ${regAvgEUI}`,"none",
+      euiVP.txt.split(" · ")[1]||euiVP.txt,"#0F1E3C",
+      {cls:euiVP.cls,txt:euiVP.txt.split(" · ")[0]+" vs Portfolio"},
+      {cls:euiVR.cls,txt:euiVR.txt.split(" · ")[0]+" vs Region"},
+      TIPS.eui())}
+    ${(()=>{const PORT_AVG_PEAK=Math.round(Object.values(DATA).reduce((s,x)=>s+x.peak,0)/Object.values(DATA).length);const pkD=Math.round((d.peak/PORT_AVG_PEAK-1)*100);const pkCls=pkD>20?"bad":pkD>0?"warn":"good";return mcard("Peak Demand",d.peak+" kW",`monthly peak · fleet avg ${PORT_AVG_PEAK} kW`,"normal",`${pkD>0?"+":""}${pkD}% vs Portfolio`,"#0F1E3C",null,null,TIPS.peak())})()}
+    ${(()=>{const PORT_AVG_LF=+(Object.values(DATA).reduce((s,x)=>s+x.lf,0)/Object.values(DATA).length).toFixed(2);const lfD=Math.round((d.lf/PORT_AVG_LF-1)*100);const lfCls=lfD<-15?"bad":lfD<0?"warn":"good";return mcard("Load Factor",d.lf.toFixed(2),`avg kW ÷ peak kW · fleet avg ${PORT_AVG_LF}`,lfSt.s,lfSt.txt,"#0F1E3C",{cls:lfCls,txt:`${lfD>0?"+":""}${lfD}% vs Portfolio`},null,TIPS.lf())})()}
+    ${(()=>{
+      const pvAbs=Math.abs(pv);
+      const pvDir=pv>0?"up":"down";
+      let momSt, momTxt;
+      if(pv<=-3){momSt="normal";momTxt=`On target · energy trending down ${pvAbs}%`;}
+      else if(pv<0){momSt="warning";momTxt=`Improving · down ${pvAbs}%, target ≤ −3%`;}
+      else if(pv===0){momSt="warning";momTxt="Flat · no reduction vs prior period";}
+      else if(pv<=5){momSt="critical";momTxt=`Energy increased ${pvAbs}% · investigate`;}
+      else{momSt="critical";momTxt=`Energy up ${pvAbs}% · significant increase`;}
+      const momUnitColor=pv<=-3?"#27AE60":pv<0?"#E67E22":"#E74C3C";
+      const momUnitHtml=`<span style="color:${momUnitColor}">${pv>0?"↑ increasing":pv<0?"↓ decreasing":"→ flat"}</span> · ${timeLabel()}`;
+      return mcard(pLabel,(pv>0?"+":"")+pv+"%",momUnitHtml,"none",momTxt,"#0F1E3C",null,null,TIPS.change(timeLabel()),null,momSt);
+    })()}
+  </div>
+  <div class="chart-panel" style="display:grid;grid-template-columns:1fr 1fr;gap:13px;">
+    <div>
+      <div class="chart-label">Monthly energy trend (kWh)</div>
+      <div class="chart-wrap"><canvas id="c-energy"></canvas><div class="tooltip-c" id="tt-energy"></div></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+        <div style="width:18px;height:2px;background:#1A5EA8;border-radius:2px"></div>
+        <span style="font-size:9px;color:#888">kWh consumed · ${d.name}</span>
+      </div>
+    </div>
+    <div style="padding:4px 0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="font-size:10px;color:#aaa;font-weight:600">EUI Comparison (kWh/m²/yr) ${tip(TIPS.eui())}</div>
+        <div style="display:flex;gap:5px">
+          <span class="vs-chip ${euiVP.cls}">${euiVP.txt.split(" · ")[0]} vs Portfolio</span>
+          <span class="vs-chip ${euiVR.cls}">${euiVR.txt.split(" · ")[0]} vs Region</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;">
+        <div style="background:#F8FAFC;border:1px solid #E0E8F0;border-radius:8px;padding:8px 10px;border-left:3px solid #0F1E3C">
+          <div style="font-size:9px;color:#aaa;margin-bottom:3px">This site</div>
+          <div style="font-size:20px;font-weight:700;font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;color:#0F1E3C">${d.eui}</div>
+          <div style="font-size:9px;color:#aaa;margin-top:2px">${euiVP.txt.split(" · ")[1]||""}</div>
+        </div>
+        <div style="background:#F8FAFC;border:1px solid #E0E8F0;border-radius:8px;padding:8px 10px;border-left:3px solid #0F1E3C">
+          <div style="font-size:9px;color:#aaa;margin-bottom:3px">Portfolio avg</div>
+          <div style="font-size:20px;font-weight:700;font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;color:#0F1E3C">${PORT_AVG_EUI}</div>
+          <div style="font-size:9px;color:#aaa">All ${SITE_IDS.length} sites</div>
+        </div>
+        <div style="background:#F8FAFC;border:1px solid #E0E8F0;border-radius:8px;padding:8px 10px;border-left:3px solid #64748B">
+          <div style="font-size:9px;color:#aaa;margin-bottom:3px">${d.region} avg</div>
+          <div style="font-size:20px;font-weight:700;font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;color:#0F1E3C">${regAvgEUI}</div>
+          <div style="font-size:9px;color:#aaa">Regional sites</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-hdr" style="background:#F8FAFC;border-left-color:#0F1E3C">
+    <span class="section-badge" style="background:#0F1E3C">P2</span>
+    <span style="font-size:12px;font-weight:600;color:#0F1E3C">Power Quality KPIs</span>
+  </div>
+  <div class="pq-grid">
+    ${(()=>{const regAvgEv=getRegionAvgEvents(d.region)||PORT_AVG_EVENTS;const evVR=vsChip(tot,regAvgEv,true," events");return mcard("PQ Events",tot,`Sags: ${d.sags} · Swells: ${d.swells}`,"none",pqSt.txt,"#0F1E3C",
+      {cls:evVP.cls,txt:evVP.txt.split(" (")[0]+" vs Portfolio"},
+      {cls:evVR.cls,txt:evVR.txt.split(" (")[0]+" vs Region"},
+      TIPS.pqEvents())})()}
+    ${mcard("Current Unbalance",d.curUnbal+"%","highest phase deviation (A/B/C)",cuSt.s,cuSt.txt,"#0F1E3C",
+      null,null,
+      TIPS.curUnbal(),`Peak recorded ${d.curUnbalTs}`,null,cuSt.s==="critical"?"#E74C3C":cuSt.s==="warning"?"#E67E22":"#27AE60")}
+    ${mcard("Voltage Unbalance",d.volUnbal+"%","highest phase deviation (A/B/C)",vuSt.s,vuSt.txt,"#0F1E3C",
+      null,null,
+      TIPS.volUnbal(),`Peak recorded ${d.volUnbalTs}`,null,vuSt.s==="critical"?"#E74C3C":vuSt.s==="warning"?"#E67E22":"#27AE60")}
+    ${mcard("Power Factor",d.pf,"ratio · target ≥ 0.95",pfSt.s,pfSt.txt,"#0F1E3C",
+      null,null,
+      TIPS.pf(),null,null,pfSt.s==="critical"?"#E74C3C":pfSt.s==="warning"?"#E67E22":"#27AE60")}
+  </div>
+  <div class="pq-chart-panel">
+    <div>
+      <div class="chart-label">PQ events per month</div>
+      <div class="chart-wrap"><canvas id="c-pq"></canvas><div class="tooltip-c" id="tt-pq"></div></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:5px">
+        <div style="width:18px;height:2px;background:#1A5EA8;border-radius:2px"></div>
+        <span style="font-size:9px;color:#888">PQ events · ${d.name}</span>
+        <span style="font-size:9px;color:#aaa;margin-left:4px">Fleet avg ${PORT_AVG_EVENTS}/mo</span>
+      </div>
+    </div>
+    <div><div class="chart-label">Current Unbalance · per phase (%)</div><div id="phase-block"></div></div>
+    <div><div class="chart-label">Voltage Unbalance · per phase (%)</div><div id="vol-phase-block"></div></div>
+  </div>
+  <div class="pq-events-table">
+    <div class="pq-events-hdr">
+      <span style="font-size:11px;font-weight:700;color:#0F1E3C">⚡ Recent PQ Events</span>
+      <span style="font-size:10px;color:#aaa;margin-left:auto">Confidence % = directional certainty · ${timeLabel()}</span>
+    </div>
+    <table class="pq-table">
+      <thead><tr>
+        <th>${tip(TIPS.type())} Type</th>
+        <th>${tip(TIPS.dir())} Direction</th>
+        <th>${tip(TIPS.conf())} Confidence %</th>
+        <th>Phases</th><th>Duration</th><th>Timestamp</th>
+      </tr></thead>
+      <tbody id="pq-events-body"></tbody>
+    </table>
+  </div>
+  
+  <div class="dimmed-wrap">
+    <div class="dimmed-section">
+      <div class="section-hdr" style="background:#F8FAFC;border-left-color:#0F1E3C">
+        <span class="section-badge" style="background:#0F1E3C">P3</span>
+        <span style="font-size:12px;font-weight:600;color:#0F1E3C">Carbon & ESG</span>
+      </div>
+      <div class="metric-grid">
+        ${["Carbon Intensity","Scope 2 CO₂e","Carbon Change","vs Baseline"].map(l=>`
+          <div class="metric-card" style="border-top-color:#E0E8F0">
+            <div class="metric-label" style="color:#888">${l}</div>
+            <div class="metric-value">—</div></div>`).join("")}
+      </div>
+    </div>
+    <div class="dimmed-overlay"><div class="dimmed-label">🔒 Carbon requires gas meter + electricity</div></div>
+  </div>
+  <div class="footer">Signals: net_energy_interval_kwh · ac_power_kw · current_A_phase · voltage_V_phase · power_factor · pq_event_log · floor_area_m2</div>`;
+
+  // Phase block
+  const maxV=Math.max(...d.phases.map(p=>p.v),10);
+  // find highest phase for current unbalance timestamp on the card
+  const worstPhase=d.phases.reduce((a,b)=>a.v>b.v?a:b);
+  document.getElementById("phase-block").innerHTML=d.phases.map(ph=>{
+    const col=ph.v>=10?"#E74C3C":ph.v>=5?"#F39C12":"#27AE60";
+    const isWorst=ph.p===worstPhase.p;
+    return`<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+        <span style="font-size:11px;color:#666;font-weight:600">Phase ${ph.p}${isWorst?' <span style="font-size:9px;background:#FDECEC;color:#C0392B;padding:1px 5px;border-radius:8px;font-weight:700">highest</span>':''}</span>
+        <span style="font-size:12px;font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;color:${col};font-weight:700">${ph.v}%</span>
+      </div>
+      ${prog(ph.v/maxV*100,col)}
+      <div style="font-size:9px;color:#aaa;margin-top:2px">Peak at ${ph.ts}</div>
+    </div>`;
+  }).join("")+`<div style="font-size:9px;color:#ccc;margin-top:3px;padding-top:6px;border-top:1px solid #F0F4F8">&gt;10% critical · &gt;5% warning (NEMA MG-1)</div>`;
+
+  // Voltage Unbalance per phase
+  if(d.volPhases && document.getElementById("vol-phase-block")){
+    const maxVV=Math.max(...d.volPhases.map(p=>p.v),5);
+    const worstVolPhase=d.volPhases.reduce((a,b)=>a.v>b.v?a:b);
+    document.getElementById("vol-phase-block").innerHTML=d.volPhases.map(ph=>{
+      const col=ph.v>=5?"#E74C3C":ph.v>=3?"#F39C12":"#27AE60";
+      const isWorst=ph.p===worstVolPhase.p;
+      return`<div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+          <span style="font-size:11px;color:#666;font-weight:600">Phase ${ph.p}${isWorst?' <span style="font-size:9px;background:#FDECEC;color:#C0392B;padding:1px 5px;border-radius:8px;font-weight:700">highest</span>':''}</span>
+          <span style="font-size:12px;font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;color:${col};font-weight:700">${ph.v}%</span>
+        </div>
+        ${prog(ph.v/maxVV*100,col)}
+        <div style="font-size:9px;color:#aaa;margin-top:2px">Peak at ${ph.ts}</div>
+      </div>`;
+    }).join("")+`<div style="font-size:9px;color:#ccc;margin-top:3px;padding-top:6px;border-top:1px solid #F0F4F8">&gt;5% critical · &gt;3% warning (NEMA)</div>`;
+  }
+
+  // Event breakdown (sags vs swells)
+  const evbdEl=document.getElementById("event-breakdown");
+  if(evbdEl) evbdEl.innerHTML=`
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:10px;color:#aaa">Sags</span>
+        <span style="font-size:13px;font-weight:700;color:#C0392B;font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums">${d.sags}</span>
+      </div>${prog(d.sags/(tot||1)*100,"#64748B")}
+      <div style="display:flex;justify-content:space-between;margin-top:7px;margin-bottom:4px">
+        <span style="font-size:10px;color:#aaa">Swells</span>
+        <span style="font-size:13px;font-weight:700;color:#E67E22;font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums">${d.swells}</span>
+      </div>${prog(d.swells/(tot||1)*100,"#64748B")}
+    </div>
+    <div style="font-size:9px;color:#ccc">Fleet avg: ${PORT_AVG_EVENTS} events / month</div>`;
+
+  // PQ events table
+  document.getElementById("pq-events-body").innerHTML=d.pqList.map(e=>{
+    const cPct=e.cert; const cCol=confColor(cPct); const cBg=confBg(cPct);
+    return`<tr>
+      <td style="font-weight:600;color:#1B2A4A">${e.type}</td>
+      <td style="color:#1B2A4A;font-size:12px">${e.dir}</td>
+      <td><span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:${cBg};color:${cCol}">${cPct}%</span></td>
+      <td style="font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums">${e.phases}</td>
+      <td style="font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums">${e.dur}</td>
+      <td style="color:#999;font-size:10px">${e.ts}</td></tr>`;
+  }).join("");
+
+
+
+  // Charts
+  requestAnimationFrame(()=>{
+    drawLine("c-energy",d.mo,"k","#1A5EA8","tt-energy");
+    drawLine("c-pq",d.mo,"pq","#1A5EA8","tt-pq");
+  });
+}
+
+// ─── SWITCHING ────────────────────────────────────────────────────────────────
+function switchView(v){
+  const sb=document.querySelector(".sidebar");
+  if(v==="portfolio"){sb.style.display="none";renderPortfolio();}
+  else{sb.style.display="flex";renderSite(curSite);}
+}
+function drillTo(k){curSite=k;const sb=document.querySelector(".sidebar");sb.style.display="flex";renderSite(k);}
+
+// ─── CHARTS ───────────────────────────────────────────────────────────────────
+function drawLine(id,rows,key,color,ttId){
+  const cv=document.getElementById(id);if(!cv)return;
+  const pw=cv.parentElement.getBoundingClientRect().width||260;
+  cv.width=pw;cv.height=100;const ctx=cv.getContext("2d");
+  const W=cv.width,H=cv.height,pad={t:6,r:8,b:20,l:38};
+  const vals=rows.map(r=>r[key]);const mn=Math.min(...vals)*.92,mx=Math.max(...vals)*1.08;
+  const xp=i=>pad.l+i*(W-pad.l-pad.r)/(rows.length-1);
+  const yp=v=>pad.t+(1-(v-mn)/(mx-mn))*(H-pad.t-pad.b);
+  ctx.strokeStyle="#F0F0F0";ctx.lineWidth=1;
+  for(let i=0;i<3;i++){const y=pad.t+i*(H-pad.t-pad.b)/2;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();}
+  ctx.fillStyle="#bbb";ctx.font="8px monospace";ctx.textAlign="right";
+  for(let i=0;i<3;i++){const v=mn+(mx-mn)*(1-i/2);const y=pad.t+i*(H-pad.t-pad.b)/2;ctx.fillText(v>999?(v/1000).toFixed(0)+"k":v.toFixed(0),pad.l-3,y+3);}
+  ctx.textAlign="center";ctx.fillStyle="#aaa";ctx.font="9px sans-serif";
+  rows.forEach((r,i)=>ctx.fillText(r.m,xp(i),H-3));
+  const grad=ctx.createLinearGradient(0,pad.t,0,H-pad.b);
+  grad.addColorStop(0,color+"33");grad.addColorStop(1,color+"00");
+  ctx.beginPath();rows.forEach((r,i)=>i===0?ctx.moveTo(xp(i),yp(r[key])):ctx.lineTo(xp(i),yp(r[key])));
+  ctx.lineTo(xp(rows.length-1),H-pad.b);ctx.lineTo(xp(0),H-pad.b);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;
+  rows.forEach((r,i)=>i===0?ctx.moveTo(xp(i),yp(r[key])):ctx.lineTo(xp(i),yp(r[key])));
+  ctx.stroke();
+  rows.forEach((r,i)=>{ctx.beginPath();ctx.arc(xp(i),yp(r[key]),3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();});
+  const tt=document.getElementById(ttId);
+  cv.onmousemove=e=>{const cr=cv.getBoundingClientRect();const mx2=(e.clientX-cr.left)*(cv.width/cr.width);
+    let ci=-1,md=22;rows.forEach((r,i)=>{const d=Math.abs(xp(i)-mx2);if(d<md){md=d;ci=i;}});
+    if(ci>=0){tt.style.display="block";tt.style.left=(xp(ci)*cr.width/cv.width-20)+"px";tt.style.top=(yp(rows[ci][key])*cr.height/cv.height-26)+"px";
+      const v=rows[ci][key];tt.textContent=`${rows[ci].m}: ${key==="k"?v.toLocaleString()+" kWh":v+" events"}`;}
+    else tt.style.display="none";};
+  cv.onmouseleave=()=>tt.style.display="none";
+}
+function drawBars(id,bars,ref,ttId){
+  const cv=document.getElementById(id);if(!cv)return;
+  const pw=cv.parentElement.getBoundingClientRect().width||260;
+  cv.width=pw;cv.height=100;const ctx=cv.getContext("2d");
+  const W=cv.width,H=cv.height,pad={t:6,r:10,b:20,l:30};
+  const mx=Math.max(...bars.map(b=>b.v),ref)*1.15;
+  const gap=(W-pad.l-pad.r)/bars.length,bw=gap*.5;
+  const xc=i=>pad.l+i*gap+gap*.5,yp=v=>pad.t+(1-v/mx)*(H-pad.t-pad.b);
+  ctx.strokeStyle="#F0F0F0";ctx.lineWidth=1;
+  for(let i=0;i<3;i++){const y=pad.t+i*(H-pad.t-pad.b)/2;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();}
+  ctx.fillStyle="#bbb";ctx.font="8px monospace";ctx.textAlign="right";
+  for(let i=0;i<3;i++){const v=mx*(1-i/2);const y=pad.t+i*(H-pad.t-pad.b)/2;ctx.fillText(v.toFixed(0),pad.l-2,y+3);}
+  bars.forEach((b,i)=>{const x=xc(i)-bw/2,y=yp(b.v),r=3;ctx.fillStyle=b.c;ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.lineTo(x+bw-r,y);ctx.quadraticCurveTo(x+bw,y,x+bw,y+r);
+    ctx.lineTo(x+bw,H-pad.b);ctx.lineTo(x,H-pad.b);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.closePath();ctx.fill();});
+  const ry=yp(ref);ctx.setLineDash([3,3]);ctx.strokeStyle="#F39C12";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pad.l,ry);ctx.lineTo(W-pad.r,ry);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#F39C12";ctx.font="8px sans-serif";ctx.textAlign="left";ctx.fillText("avg",W-pad.r+1,ry+3);
+  ctx.textAlign="center";ctx.fillStyle="#aaa";ctx.font="8px sans-serif";
+  bars.forEach((b,i)=>ctx.fillText(b.n,xc(i),H-3));
+  const tt=document.getElementById(ttId);
+  cv.onmousemove=e=>{const cr=cv.getBoundingClientRect();const mx2=(e.clientX-cr.left)*(cv.width/cr.width);
+    let ci=-1,md=28;bars.forEach((b,i)=>{const d=Math.abs(xc(i)-mx2);if(d<md){md=d;ci=i;}});
+    if(ci>=0){tt.style.display="block";tt.style.left=(xc(ci)*cr.width/cv.width-18)+"px";tt.style.top=(yp(bars[ci].v)*cr.height/cv.height-24)+"px";
+      tt.textContent=`${bars[ci].n}: ${bars[ci].v}`;}
+    else tt.style.display="none";};
+  cv.onmouseleave=()=>tt.style.display="none";
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+// Default to worst EUI site
+curSite = [...SITE_IDS].sort((a,b)=>DATA[b].eui-DATA[a].eui)[0];
+buildSidebar();
+renderPortfolio();
+window.addEventListener("resize",()=>{if(curView==="site")renderSite(curSite);});
+</script>
+</body>
+</html>
